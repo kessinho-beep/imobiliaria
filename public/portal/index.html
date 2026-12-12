@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Manutenção do imóvel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<style>
+:root{--bg:#F3F6F8;--surface:#fff;--ink:#0E2233;--muted:#52667A;--line:#D8E1E8;--brand:#0E5A7A;--brand-ink:#fff;--sun:#F5A524;--sun-ink:#1B1405;--sky:#DCEBF5;--bad:#B3261E;--ok:#1B7F4B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1620;--surface:#13222F;--ink:#E8F0F6;--muted:#9DB2C3;--line:#243746;--brand:#5EB8DC;--brand-ink:#04202C;--sky:#16303F;--bad:#FF8A80;--ok:#6FD39B;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 'DM Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque','DM Sans',sans-serif;margin:0;line-height:1.15}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.w{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+header h1{font-size:26px;font-weight:800}header p{margin:4px 0 16px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card.alert{border:2px solid var(--sun)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--sky);color:var(--brand)}
+.pill.bad{background:var(--bad);color:#fff}.pill.ok{background:var(--ok);color:#fff}
+.note{color:var(--muted);font-size:14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);font-weight:500;margin-top:10px}
+select,input,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:400 16px 'DM Sans',sans-serif;padding:0 12px}
+textarea{padding:10px 12px;min-height:90px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:10px;border:0;font:700 16px 'DM Sans',sans-serif;cursor:pointer;background:var(--sun);color:var(--sun-ink)}
+.btn.line{background:transparent;border:2px solid var(--line);color:var(--ink)}.btn.ok{background:var(--ok);color:#fff}.btn.no{background:transparent;border:2px solid var(--bad);color:var(--bad)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}td.r,th.r{text-align:right}
+.ev{border-left:3px solid var(--line);padding:2px 10px;margin:6px 0;font-size:14px}
+.msg{padding:12px 14px;border-radius:10px;background:var(--sky);margin-bottom:12px}.msg.bad{background:var(--bad);color:#fff}
+.sec{font:800 18px 'Bricolage Grotesque',sans-serif;margin:20px 0 10px}
+details summary{cursor:pointer;font-weight:700;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="w" id="app"><p class="note">Carregando…</p></div>
+<script>
+var T=new URLSearchParams(location.search).get('t'),sb=null,D=null,app=document.getElementById('app'),aviso='';
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}),dt=function(s){return s?String(s).slice(0,10).split('-').reverse().join('/'):''},hoje=function(){return new Date().toISOString().slice(0,10)};
+var ST={solicitada:'Solicitada',em_orcamento:'Em orçamento',aguardando_autorizacao:'Aguardando autorização',autorizada:'Autorizada',recusada:'Recusada',em_execucao:'Em execução',concluida:'Concluída',cancelada:'Cancelada'};
+var CATG={hidraulica:'Hidráulica',eletrica:'Elétrica',estrutural:'Estrutural',telhado:'Telhado e cobertura',pintura:'Pintura',esquadrias:'Portas, janelas e fechaduras',equipamentos:'Equipamentos',pragas:'Pragas',outros:'Outros'};
+var NAT={urgente:'Reparo urgente',necessario:'Reparo necessário',pequeno_reparo:'Pequeno reparo de conservação',dano_locatario:'Dano causado pelo locatário',benfeitoria_util:'Benfeitoria útil',benfeitoria_voluptuaria:'Benfeitoria voluptuária',modificacao:'Modificação do imóvel'};
+var AUT={solicitada:'Solicitada',pendente:'pendente',autorizada:'autorizada',recusada:'recusada',nao_necessaria:'não necessária'};
+function custo(o){return o.responsavel_custo=='locador'?'Proprietário 100%':o.responsavel_custo=='locatario'?'Locatário 100%':'Proprietário '+o.percentual_locador+'% e locatário '+(100-o.percentual_locador)+'%'}
+function fail(m){app.innerHTML='<div class="card"><h1 style="font-size:22px">Link indisponível</h1><p>'+esc(m)+'</p><div class="acts"><button class="btn" id="novo">Digitar outro link</button><a class="btn line" href="../">Voltar ao site</a></div></div>'}
+function guardar(t){try{if(t)localStorage.setItem('portal_t',t);else localStorage.removeItem('portal_t')}catch(e){}}
+async function acesso(msg){
+ var wa='';
+ try{if(window.CFG&&typeof supabase!=='undefined'){var c=window.supabase.createClient(CFG.url,CFG.key),r=await c.from('perfil_imobiliaria').select('nome,whatsapp').eq('id',1).maybeSingle();
+  if(r.data&&r.data.whatsapp){var d=String(r.data.whatsapp).replace(/\D/g,'');if(d.length<=11)d='55'+d;wa='<a class="btn line" target="_blank" rel="noopener" href="https://wa.me/'+d+'?text='+encodeURIComponent('Olá! Preciso do meu link de acesso à área do cliente.')+'">Pedir meu link no WhatsApp</a>'}}}catch(e){}
+ app.innerHTML='<header><h1>Área do cliente</h1><p>Locatários e proprietários acompanham a manutenção do imóvel.</p></header>'+(msg?'<div class="msg bad" role="alert">'+esc(msg)+'</div>':'')+'<div class="card"><h2 style="font-size:20px">Acesse com o seu link</h2><p class="note" style="margin:4px 0 0">Cole abaixo o link ou o código de acesso que a administradora enviou para você. O acesso fica salvo neste aparelho; em computador compartilhado, use Sair deste aparelho ao terminar.</p><label>Link ou código de acesso<input id="a_cod" autocomplete="off" placeholder="Cole aqui o link recebido"></label><div class="acts"><button class="btn" id="a_ok">Acessar</button>'+wa+'<a class="btn line" href="../">Voltar ao site</a></div></div>'}
+function say(m,bad){aviso='<div class="msg'+(bad?' bad':'')+'" role="status">'+esc(m)+'</div>'}
+async function load(){
+ var daUrl=!!T,t=T;if(!t){try{t=localStorage.getItem('portal_t')}catch(e){}}
+ if(!t)return acesso();
+ if(!/^[0-9a-f-]{36}$/i.test(t)){guardar(null);return daUrl?fail('Este link não é válido. Peça um novo link à administradora.'):acesso()}
+ if(!window.CFG)return fail('O arquivo config.js não foi encontrado. Abra a página por um servidor (http://localhost:8000/portal/).');
+ if(typeof supabase==='undefined')return fail('Não foi possível carregar a biblioteca do Supabase. Verifique a internet e abra a página por um servidor (http://localhost:8000/portal/), e não clicando duas vezes no arquivo.');
+ sb=window.supabase.createClient(CFG.url,CFG.key);
+ var r=await sb.rpc('portal_resumo',{p_token:t});
+ if(r.error){guardar(null);return daUrl?fail('Link inválido ou expirado. Peça um novo link à administradora.'):acesso('Seu acesso salvo expirou. Digite o link novo que a administradora enviou.')}
+ T=t;guardar(t);D=r.data;draw()}
+function alertaLei(o){
+ if(o.natureza!='urgente'||o.responsavel_custo=='locatario'||!o.iniciado_em||o.status=='cancelada')return '';
+ var d=Math.round((new Date(o.concluido_em||hoje())-new Date(o.iniciado_em))/864e5);
+ if(d>30)return 'Este reparo urgente já dura '+d+' dias. Acima de 30 dias o locatário pode resilir o contrato (Lei 8.245/91, art. 26, parágrafo único).';
+ if(d>10)return 'Este reparo urgente já dura '+d+' dias. Acima de 10 dias o locatário tem direito a abatimento proporcional do aluguel pelo período excedente (Lei 8.245/91, art. 26, parágrafo único). Fale com a administradora.';
+ return ''}
+function eventos(o){return '<details><summary>Histórico ('+o.eventos.length+')</summary>'+o.eventos.map(function(e){return '<div class="ev"><span class="note">'+new Date(e.em).toLocaleString('pt-BR')+' | '+({equipe:'Administradora',locatario:'Locatário',proprietario:'Proprietário',sistema:'Sistema'})[e.autor]+'</span><br>'+esc(e.texto)+'</div>'}).join('')+'</details>'}
+function itens(o){return o.itens.length?'<table><tr><th>Item</th><th class="r">Qtd</th><th class="r">Unitário</th><th class="r">Total</th></tr>'+o.itens.map(function(i){return '<tr><td>'+esc(i.descricao)+'</td><td class="r">'+i.quantidade+'</td><td class="r">'+brl.format(i.valor_unitario)+'</td><td class="r">'+brl.format(i.quantidade*i.valor_unitario)+'</td></tr>'}).join('')+'<tr><td colspan="3"><b>Total</b></td><td class="r"><b>'+brl.format(o.valor_orcado||0)+'</b></td></tr></table>':''}
+function cartao(o){
+ var prop=D.papel=='proprietario',al=alertaLei(o),atr=o.prazo_execucao&&o.prazo_execucao<hoje()&&['concluida','cancelada'].indexOf(o.status)<0,pend=o.status=='aguardando_autorizacao';
+ var h='<div class="card'+(prop&&pend?' alert':'')+'" data-os="'+o.id+'"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="font-size:18px">OS nº '+String(o.numero).padStart(4,'0')+' - '+esc(o.titulo)+'</h3><span class="pill'+(o.status=='concluida'?' ok':o.status=='recusada'?' bad':'')+'">'+ST[o.status]+'</span></div>'
+ +'<p class="note" style="margin:4px 0 8px">'+esc(NAT[o.natureza]||'')+' | '+esc(CATG[o.categoria]||'')+' | aberta em '+dt(o.created_at)+'</p>'
+ +(o.descricao?'<p style="margin:0 0 8px">'+esc(o.descricao)+'</p>':'');
+ if(o.valor_orcado>0)h+=itens(o)+'<p style="margin:0 0 6px"><b>Quem paga:</b> '+custo(o)+'.'+(prop&&o.percentual_locador>0?' O valor da sua parte ('+brl.format(o.valor_orcado*o.percentual_locador/100)+') será descontado do próximo repasse de aluguel, depois que o serviço for concluído.':'')+(!prop&&o.percentual_locador<100?' Sua parte: '+brl.format(o.valor_orcado*(100-o.percentual_locador)/100)+', lançada na cobrança do aluguel após a conclusão.':'')+'</p>';
+ if(prop&&o.fornecedor)h+='<p style="margin:0 0 6px"><b>Fornecedor:</b> '+esc(o.fornecedor)+'</p>';
+ h+='<p style="margin:0 0 6px"'+(atr?' class="note" style="color:var(--bad)"':'')+'><b>Prazo:</b> '+(o.prazo_execucao?dt(o.prazo_execucao):'a definir')+(atr?' (vencido)':'')+(o.iniciado_em?' | iniciado em '+dt(o.iniciado_em):'')+(o.concluido_em?' | concluído em '+dt(o.concluido_em):'')+'</p>';
+ if(o.base_legal)h+='<p class="note" style="margin:0 0 6px">Base legal de referência: '+esc(o.base_legal)+'</p>';
+ if(o.emergencial)h+='<p class="note" style="margin:0 0 6px">Urgência: '+esc(o.justificativa_urgencia||'')+'</p>';
+ if(o.autorizacao=='autorizada'||o.autorizacao=='recusada')h+='<p class="note" style="margin:0 0 6px">Proprietário '+(o.autorizacao=='autorizada'?'autorizou':'recusou')+' em '+new Date(o.autorizado_em).toLocaleString('pt-BR')+'.</p>';
+ if(al)h+='<div class="msg bad">'+esc(al)+'</div>';
+ if(prop&&pend)h+='<label>Observação (obrigatória para recusar)<textarea data-obs maxlength="500"></textarea></label><div class="acts"><button class="btn ok" data-d="autorizada">Autorizar execução</button><button class="btn no" data-d="recusada">Recusar</button></div>';
+ h+=eventos(o);
+ if(['concluida','cancelada'].indexOf(o.status)<0)h+='<div class="acts"><input data-com placeholder="Escreva um comentário" maxlength="1000" style="flex:1;min-width:160px" aria-label="Comentário"><button class="btn line" data-c="1">Enviar</button></div>';
+ return h+'</div>'}
+function draw(){
+ var prop=D.papel=='proprietario',os=D.ordens,pend=os.filter(function(o){return o.status=='aguardando_autorizacao'}),abertas=os.filter(function(o){return ['concluida','cancelada'].indexOf(o.status)<0&&o.status!='aguardando_autorizacao'}),enc=os.filter(function(o){return ['concluida','cancelada'].indexOf(o.status)>=0});
+ var h='<header><h1>Manutenção do imóvel</h1><p>'+esc(D.contrato.imovel||'')+' | contrato nº '+String(D.contrato.numero).padStart(4,'0')+' | '+(prop?'acesso do proprietário':'acesso do locatário')+'</p></header>'+aviso;aviso='';
+ if(!prop){
+  if(D.contrato.status!='ativo')h+='<div class="msg">Este contrato não está ativo. Não é possível abrir novos pedidos.</div>';
+  else h+='<div class="card"><h2 style="font-size:20px">Solicitar um reparo</h2><p class="note" style="margin:4px 0 0">Avise assim que notar um dano ou defeito no imóvel. Reparos urgentes devem ser comunicados imediatamente à administradora.</p><label>Tipo de problema<select id="s_cat">'+Object.keys(CATG).map(function(k){return '<option value="'+k+'">'+CATG[k]+'</option>'}).join('')+'</select></label><label>O que aconteceu?<input id="s_tit" maxlength="120" placeholder="Ex.: vazamento no banheiro"></label><label>Detalhes<textarea id="s_desc" maxlength="2000" placeholder="Onde fica, desde quando, se há risco"></textarea></label><div class="acts"><button class="btn" id="s_env">Enviar pedido</button></div></div>'}
+ else if(pend.length)h+='<div class="sec">Aguardando a sua autorização ('+pend.length+')</div>'+pend.map(cartao).join('');
+ else h+='<div class="msg">Nenhum orçamento aguardando a sua autorização no momento.</div>';
+ if(!prop&&pend.length)h+='<div class="sec">Aguardando autorização do proprietário</div>'+pend.map(cartao).join('');
+ h+='<div class="sec">Em andamento ('+abertas.length+')</div>'+(abertas.length?abertas.map(cartao).join(''):'<p class="note">Nenhum chamado em andamento.</p>');
+ if(enc.length)h+='<div class="sec">Encerrados ('+enc.length+')</div>'+enc.map(cartao).join('');
+ h+='<p class="note" style="margin-top:24px">Informações de referência da Lei do Inquilinato (Lei 8.245/1991). O contrato pode prever condições específicas.</p><div class="acts"><a class="btn line" href="../">Voltar ao site</a><button class="btn line" id="sair">Sair deste aparelho</button></div>';
+ app.innerHTML=h}
+async function agir(fn,okmsg){try{var r=await fn();if(r.error)throw r.error;say(okmsg)}catch(e){say((e&&e.message)||'Não foi possível concluir. Tente novamente.',true)}var r2=await sb.rpc('portal_resumo',{p_token:T});if(!r2.error)D=r2.data;draw();window.scrollTo({top:0})}
+app.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.id=='sair'){guardar(null);location.href=location.pathname}
+ else if(b.id=='novo'){guardar(null);location.href=location.pathname}
+ else if(b.id=='a_ok'){var m=String(document.getElementById('a_cod').value).match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  if(!m){acesso('Não encontramos um código válido. Cole o link completo que você recebeu.');return}
+  T=null;guardar(m[0]);load()}
+ else if(b.id=='s_env'){var t=document.getElementById('s_tit').value;agir(function(){return sb.rpc('portal_solicitar',{p_token:T,p_titulo:t,p_descricao:document.getElementById('s_desc').value,p_categoria:document.getElementById('s_cat').value})},'Pedido enviado. A administradora vai analisar e retornar.')}
+ else if(b.dataset.d){var c=b.closest('[data-os]'),obs=c.querySelector('[data-obs]').value,dec=b.dataset.d;
+  if(dec=='recusada'&&obs.trim().length<3){say('Informe o motivo da recusa.',true);draw();return}
+  agir(function(){return sb.rpc('portal_decidir',{p_token:T,p_os:c.dataset.os,p_decisao:dec,p_obs:obs})},dec=='autorizada'?'Execução autorizada. Obrigado.':'Orçamento recusado. A administradora foi informada.')}
+ else if(b.dataset.c){var c2=b.closest('[data-os]'),tx=c2.querySelector('[data-com]').value;if(tx.trim().length<2)return;agir(function(){return sb.rpc('portal_comentar',{p_token:T,p_os:c2.dataset.os,p_texto:tx})},'Comentário enviado.')}
+});
+load();
+</script>
+</body>
+</html>

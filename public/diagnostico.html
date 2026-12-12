@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Diagnóstico da conexão</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0E2233}li{margin:8px 0}.ok{color:#1B7F4B}.no{color:#B3261E;font-weight:700}code{background:#eef3f6;padding:1px 5px;border-radius:4px}</style>
+</head>
+<body>
+<h1>Diagnóstico da conexão</h1>
+<p>Esta página testa, passo a passo, o que precisa funcionar para o site, o painel e o portal. Abra pelo endereço do servidor, por exemplo <code>http://localhost:8000/diagnostico.html</code>. Para testar um link do portal, acrescente <code>?t=CÓDIGO</code> no fim do endereço.</p>
+<ol id="l"></ol>
+<script>
+var L=document.getElementById('l');
+function add(ok,t,dica){var li=document.createElement('li');li.className=ok?'ok':'no';li.textContent=(ok?'OK: ':'FALHOU: ')+t+(!ok&&dica?'. '+dica:'');L.appendChild(li)}
+(async function(){
+ add(/^https?:$/.test(location.protocol),'página aberta por um servidor ('+location.origin+')','Rode iniciar-local.sh ou iniciar-local.bat e abra http://localhost:8000/diagnostico.html');
+ var cfg=!!(window.CFG&&CFG.url&&CFG.key);add(cfg,'config.js carregado','O arquivo public/config.js precisa estar na mesma pasta');
+ var lib=typeof supabase!=='undefined';add(lib,'biblioteca do Supabase carregada','Confira a internet e se algum bloqueador ou firewall impede o endereço cdn.jsdelivr.net');
+ if(!cfg)return;
+ try{var r=await fetch(CFG.url+'/rest/v1/imoveis?select=id&limit=1',{headers:{apikey:CFG.key}});
+  add(r.ok,'o banco de dados respondeu (HTTP '+r.status+')',r.status==401||r.status==403?'A chave do config.js foi recusada':r.status>=500?'O projeto pode estar pausado: abra o painel do Supabase e clique em Restore project':'Veja a mensagem no painel do Supabase')}
+ catch(e){add(false,'sem conexão com o banco: '+e.message,'Verifique a internet. Se o projeto estiver pausado no Supabase, restaure-o')}
+ if(!lib)return;
+ var sb=window.supabase.createClient(CFG.url,CFG.key);
+ var im=await sb.from('imoveis').select('id',{count:'exact',head:true});
+ add(!im.error,im.error?'consulta de imóveis: '+im.error.message:'consulta de imóveis: '+im.count+' imóvel(is) visível(is) no site');
+ var t=new URLSearchParams(location.search).get('t');
+ if(t){var p=await sb.rpc('portal_resumo',{p_token:t});add(!p.error,p.error?'link do portal: '+p.error.message:'link do portal válido: acesso de '+p.data.papel+', '+p.data.ordens.length+' ordem(ns) de serviço','Peça um link novo em Manutenção > Detalhes no painel')}
+ else add(true,'para testar um link do portal, acrescente ?t=CÓDIGO ao endereço desta página');
+})();
+</script>
+</body>
+</html>
