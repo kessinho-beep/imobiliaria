@@ -22,6 +22,17 @@ No topo do site há dois botões:
 - **Área do cliente** (`/portal/`): locatário e proprietário colam o link que a administradora enviou e entram na manutenção do imóvel. O aparelho guarda o acesso; **Sair deste aparelho** apaga. Quem ainda não tem link pode pedir pelo WhatsApp da imobiliária.
 - **Administrador** (`/painel/`): login da equipe, com e-mail e senha.
 
+## Recuperação de senha e acesso por CPF (painel da equipe)
+
+- **Esqueci minha senha**: na tela de login, digite o e-mail ou o CPF e clique no link. A pessoa recebe um e-mail com um link que abre a tela de nova senha. A resposta é sempre a mesma, exista ou não o cadastro, para ninguém descobrir quem usa o sistema.
+- **Entrar com CPF**: o campo de login aceita e-mail ou CPF (com ou sem pontos). O CPF é convertido em e-mail no servidor (função `acesso-cpf` do Supabase); o e-mail nunca volta para o navegador. Há limite de 8 tentativas erradas em 15 minutos por CPF e por endereço de internet.
+- **Cadastrar o CPF**: o administrador pode informar o CPF no convite ou ao editar o usuário, e cada pessoa pode cadastrar o próprio em **Minha conta** (que também troca a senha). O CPF é validado (dígitos verificadores) e não pode se repetir.
+- **Criar a conta** continua sendo pelo e-mail do convite.
+
+Configuração obrigatória no Supabase (Authentication > URL Configuration): coloque o endereço do painel em *Redirect URLs*, por exemplo `https://imobiliaria-imob.vercel.app/painel/` e `http://localhost:8000/painel/`. Sem isso o link do e-mail não abre a tela de nova senha.
+
+Atenção ao envio de e-mails: o Supabase gratuito tem um serviço de e-mail com limite bem baixo por hora e pode mandar para a caixa de spam. Para uso real, configure um serviço próprio em Authentication > SMTP Settings (Resend, SendGrid, Amazon SES ou similar).
+
 ## Usuários e perfis de acesso
 
 | Perfil | Acesso |
@@ -93,6 +104,12 @@ Os dados são os do banco real do projeto; o que você cadastrar nos testes fica
 2. Não abra os arquivos clicando duas vezes: use sempre o servidor local (`iniciar-local.sh` ou `iniciar-local.bat`) e o endereço `http://localhost:8000`. Os links do portal começam com `localhost`, então só funcionam enquanto o servidor local estiver rodando.
 3. Se o diagnóstico disser que o banco não responde, o projeto do Supabase pode estar pausado por inatividade (acontece no plano gratuito). No painel do Supabase, clique em **Restore project** e aguarde alguns minutos.
 4. Sem internet ou com bloqueio do endereço `cdn.jsdelivr.net`, a biblioteca do Supabase não carrega e nada conecta ao banco.
+
+## Manter o banco ativo (plano gratuito do Supabase)
+
+O Supabase gratuito **pausa o projeto sozinho** depois de alguns dias sem uso, e o site e o painel ficam sem conexão. Para reativar: no painel do Supabase, **Restore project**.
+
+O arquivo `.github/workflows/manter-banco-ativo.yml` faz uma consulta ao banco a cada 2 dias. Para ele funcionar, no GitHub abra **Settings > Secrets and variables > Actions > Variables** e crie a variável `SUPABASE_ANON_KEY` com a chave pública (anon) que está em `public/config.js`. É uma ajuda, não uma garantia. Para uso real, o certo é o plano pago do Supabase.
 
 ## Dados de exemplo
 
