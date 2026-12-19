@@ -63,14 +63,46 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .capa{position:absolute;left:4px;top:4px;background:var(--sun);color:var(--sun-ink);font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px}
 .foot{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
 .ckr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ckr span{flex:1}.ckr input{width:22px;min-height:22px}
-#auth{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20;padding:20px}#auth[hidden]{display:none}#af{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(400px,100%);display:grid;gap:12px}#af h1{font-size:24px}
+#auth{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:20;padding:20px}#auth[hidden],#af[hidden],#rf[hidden]{display:none}#af,#rf{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(400px,100%);display:grid;gap:12px}#af h1,#rf h1{font-size:24px}
 #msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:90vw}
 .note{color:var(--muted);font-size:13px}
 @media (max-width:800px){.app{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.brand{display:none}nav button{white-space:nowrap;gap:8px}main{padding:16px}dialog form{grid-template-columns:1fr}}
+
+/* ===== visual moderno ===== */
+body{background:radial-gradient(900px 460px at 0 0,rgba(99,102,241,.10),transparent 60%),var(--bg)}
+nav{background:linear-gradient(180deg,#0B1424,#111C36);border-right:0;color:#E8F0F6}
+nav button{color:#C9D5E4;border-radius:12px;transition:background .15s}
+nav button:hover{background:rgba(255,255,255,.08)}
+nav button[aria-current="page"]{background:linear-gradient(135deg,#2DD4BF,#38BDF8);color:#04201C;font-weight:700}
+.brand{color:#fff}.brand i{border-radius:10px;background:linear-gradient(135deg,#FCD34D,#F97316)}
+.stat,.box,.row,dialog{border-radius:18px}
+.stat,.box,.row{box-shadow:0 6px 22px rgba(11,20,36,.06)}
+.row{transition:transform .15s,box-shadow .15s}.row:hover{box-shadow:0 14px 34px rgba(11,20,36,.12);transform:translateY(-1px)}
+.stat b{font-size:34px;background:linear-gradient(100deg,var(--brand),#6366F1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{border-radius:11px}
+.btn:not(.line):not(.bad){background:linear-gradient(135deg,#FCD34D,#F59E0B);color:#1B1405;box-shadow:0 8px 20px rgba(245,158,11,.22)}
+.bar h1{font-size:32px;letter-spacing:-.02em}
+.row img,.row .ph{width:120px;height:86px;border-radius:14px}
+.pill{border-radius:99px}
+#auth{background:radial-gradient(720px 440px at 12% 0,rgba(99,102,241,.38),transparent 60%),radial-gradient(720px 440px at 92% 8%,rgba(45,212,191,.30),transparent 56%),#070B14}
+#af,#rf{border-radius:24px;box-shadow:0 34px 80px rgba(0,0,0,.4)}
+.dz{display:grid;place-items:center;gap:4px;text-align:center;padding:24px 14px;border:2px dashed var(--line);border-radius:18px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+.dz:hover,.dz.on{border-color:var(--brand);background:var(--sky)}
+.dz .dzi{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#2DD4BF,#38BDF8);color:#04201C;font-size:26px;font-weight:800}
+.dz small{color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;margin-top:12px}
+.pgrid .th{position:relative;width:auto;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--surface);cursor:grab}
+.pgrid .th:active{cursor:grabbing}
+.pgrid .th img{width:100%;height:108px;object-fit:cover;border-radius:0}
+.pgrid .th .tb{display:flex;gap:4px;padding:6px;margin:0}
+.pgrid .th button{flex:1;min-height:30px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font-size:12px;cursor:pointer}
+.pgrid .capa{left:8px;top:8px;padding:2px 10px;border-radius:99px;font-size:11px;background:linear-gradient(135deg,#FCD34D,#F59E0B)}
+.upbar{height:6px;border-radius:6px;background:var(--line);margin-top:10px;overflow:hidden}.upbar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.pr{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.pr textarea{min-height:112px;margin-top:6px;font-size:14px;line-height:1.45}
 </style>
 </head>
 <body>
-<div id="auth" hidden><form id="af"><h1>Painel da imobiliária</h1><p class="note" style="margin:0">Acesso da equipe</p><p id="am" class="note" style="margin:0">Entre com seu e-mail e senha.</p><label class="f">E-mail<input id="ae" type="email" required autocomplete="email"></label><label class="f">Senha (mínimo 8 caracteres)<input id="ap" type="password" required minlength="8" autocomplete="current-password"></label><div class="acts"><button class="btn" type="submit" id="alg">Entrar</button><button class="btn line" type="button" id="asg">Criar conta</button><button class="btn line" type="button" id="alo" hidden>Sair</button></div><a class="note" href="../">Voltar ao site</a></form></div>
+<div id="auth" hidden><form id="af"><h1>Painel da imobiliária</h1><p class="note" style="margin:0">Acesso da equipe</p><p id="am" class="note" style="margin:0">Entre com seu e-mail e senha.</p><label class="f">E-mail ou CPF<input id="ae" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="f">Senha (mínimo 8 caracteres)<input id="ap" type="password" required minlength="8" autocomplete="current-password"></label><div class="acts"><button class="btn" type="submit" id="alg">Entrar</button><button class="btn line" type="button" id="asg">Criar conta</button><button class="btn line" type="button" id="alo" hidden>Sair</button></div><a class="note" href="#" id="aes">Esqueci minha senha</a><a class="note" href="../">Voltar ao site</a></form><form id="rf" hidden><h1>Nova senha</h1><p id="rm" class="note" style="margin:0"></p><label class="f">Nova senha (mínimo 8 caracteres)<input id="r1" type="password" required minlength="8" autocomplete="new-password"></label><label class="f">Repita a nova senha<input id="r2" type="password" required minlength="8" autocomplete="new-password"></label><div class="acts"><button class="btn" type="submit">Salvar nova senha</button></div></form></div>
 <div class="app">
 <nav id="nav" aria-label="Menu do painel"></nav>
 <main id="main"><div class="empty">Carregando o painel…</div></main>
@@ -165,13 +197,13 @@ var ME=null,PAPEIS=[['admin','Administrador'],['corretor','Corretor'],['despacha
 var ROLES={admin:['painel','imoveis','leads','corretores','processos','locacoes','manutencao','pessoas','usuarios','perfil'],corretor:['painel','imoveis','leads'],despachante:['painel','processos'],atendente:['painel','leads'],financeiro:['painel','locacoes','manutencao','pessoas']};
 var LOAD={admin:['imoveis','leads','corretores','processos','equipe','convites','pessoas','contratos_locacao','cobrancas','repasses','ordens_servico','os_itens','os_eventos','descontos_repasse','repasse_descontos'],corretor:['imoveis','leads','corretores'],despachante:['processos','imoveis'],atendente:['leads','imoveis','corretores'],financeiro:['imoveis','pessoas','contratos_locacao','cobrancas','repasses','ordens_servico','os_itens','os_eventos','descontos_repasse','repasse_descontos']};
 function canTab(t){return !!ME&&ROLES[ME.papel].indexOf(t)>-1}
-E.equipe={col:'equipe',nome:'usuário',fields:function(){return [{k:'nome',l:'Nome',full:1},{k:'papel',l:'Perfil de acesso',t:'select',o:PAPEIS},{k:'ativo',l:'Situação',t:'select',o:[['true','Ativo'],['false','Inativo (sem acesso)']]}]}};
-E.convites={col:'convites',nome:'convite',fields:function(){return [{k:'email',l:'E-mail da pessoa',req:1,full:1},{k:'nome',l:'Nome'},{k:'papel',l:'Perfil de acesso',t:'select',o:PAPEIS}]}};
+E.equipe={col:'equipe',nome:'usuário',fields:function(){return [{k:'nome',l:'Nome',full:1},{k:'cpf',l:'CPF para entrar (opcional)'},{k:'papel',l:'Perfil de acesso',t:'select',o:PAPEIS},{k:'ativo',l:'Situação',t:'select',o:[['true','Ativo'],['false','Inativo (sem acesso)']]}]}};
+E.convites={col:'convites',nome:'convite',fields:function(){return [{k:'email',l:'E-mail da pessoa',req:1,full:1},{k:'nome',l:'Nome'},{k:'cpf',l:'CPF (opcional)'},{k:'papel',l:'Perfil de acesso',t:'select',o:PAPEIS}]}};
 V.usuarios=function(){
  var pend=S.convites.filter(function(c){return !c.usado_em});
  return '<div class="bar"><h1>Usuários</h1><button class="btn" data-act="new" data-e="convites">Convidar usuário</button></div>'
  +'<div class="box"><h2>Perfis de acesso</h2><p class="note" style="margin:0"><b>Administrador</b>: tudo, incluindo usuários. <b>Corretor</b>: imóveis, fotos e leads. <b>Despachante</b>: processos e documentos. <b>Atendente</b>: leads. <b>Financeiro</b>: locações, manutenção, cobranças, repasses e pessoas. A pessoa cria a conta em /painel com o e-mail convidado e o acesso é liberado na hora.</p></div>'
- +S.equipe.map(function(u){return '<div class="row"><div class="t"><b>'+esc(u.nome||u.email||'Sem nome')+' <span class="pill">'+lbl(PAPEIS,u.papel)+'</span>'+(u.ativo?'':' <span class="pill" style="background:var(--line);color:var(--muted)">Inativo</span>')+'</b><small>'+esc(u.email||'')+'</small></div><div class="acts"><button class="btn line sm" data-act="edit" data-e="equipe" data-id="'+esc(u.id)+'">Editar</button><button class="btn line sm" data-act="del" data-e="equipe" data-id="'+esc(u.id)+'">Remover acesso</button></div></div>'}).join('')
+ +S.equipe.map(function(u){return '<div class="row"><div class="t"><b>'+esc(u.nome||u.email||'Sem nome')+' <span class="pill">'+lbl(PAPEIS,u.papel)+'</span>'+(u.ativo?'':' <span class="pill" style="background:var(--line);color:var(--muted)">Inativo</span>')+'</b><small>'+esc(u.email||'')+(u.cpf?' | CPF •••.•••.•••-'+esc(u.cpf.slice(9)):' | sem CPF')+'</small></div><div class="acts"><button class="btn line sm" data-act="edit" data-e="equipe" data-id="'+esc(u.id)+'">Editar</button><button class="btn line sm" data-act="del" data-e="equipe" data-id="'+esc(u.id)+'">Remover acesso</button></div></div>'}).join('')
  +(pend.length?'<div class="box" style="margin-top:16px"><h2>Convites pendentes</h2>'+pend.map(function(c){return '<div class="row" style="margin-bottom:8px"><div class="t"><b>'+esc(c.email)+'</b><small>'+lbl(PAPEIS,c.papel)+(c.nome?' | '+esc(c.nome):'')+'</small></div><div class="acts"><button class="btn line sm" data-act="del" data-e="convites" data-id="'+esc(c.id)+'">Cancelar convite</button></div></div>'}).join('')+'</div>':'')};
 /* ===== Locação: contratos, cobranças, split/repasse e recibos ===== */
 var VIEW={contrato:null},brl2=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
@@ -435,16 +467,51 @@ document.addEventListener('click',async function(e){
 });
 document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.act=='osfiltro'){OSF=t.value;render()}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act=new][data-e=os]');if(b&&OSF!='abertas'){OSF='abertas';render()}});
+
+/* ===== Assistente de fotos com IA (Nano Banana, do Gemini) ===== */
+function iaPrompts(d){
+ var tipo=d.tipo||'Casa',b=d.bairro?' no bairro '+d.bairro:'',q=+d.quartos||0,ar=+d.area||0,
+ art={Casa:'uma casa',Apartamento:'um apartamento',Terreno:'um terreno',Comercial:'uma sala comercial'}[tipo]||'um imóvel',
+ base='Fotografia profissional de imóvel, estilo revista de decoração, alta resolução, luz natural, lente grande angular, sem pessoas, sem texto, sem logotipos e sem marca d’água.',g=[];
+ if(tipo=='Terreno')g.push(['Vista do terreno','Foto aérea de drone de um terreno plano e murado de '+(ar||360)+' m²'+b+', Brasil, com grama, rua de acesso e vizinhança residencial ao fundo, céu azul. '+base]);
+ else{
+  g.push(['Fachada',base+' Fachada frontal de '+art+' moderno'+b+', Brasil'+(tipo=='Casa'&&q?', com '+q+' quartos':'')+', jardim bem cuidado, céu azul com poucas nuvens, luz de fim de tarde.']);
+  if(tipo=='Comercial')g.push(['Interior da sala',base+' Interior de uma sala comercial de '+(ar||45)+' m², piso claro, paredes brancas, iluminação branca uniforme, janelas amplas, ambiente limpo e vazio.']);
+  else{
+   g.push(['Sala de estar',base+' Sala de estar e jantar integradas de '+art+(ar?' de '+ar+' m²':'')+', decoração contemporânea neutra, piso claro, sofá cinza, plantas, luz natural entrando pelas janelas.']);
+   g.push(['Cozinha',base+' Cozinha moderna e clara, bancada de quartzo branco, armários planejados cinza claro, eletrodomésticos de inox, bem organizada.']);
+   if(q!==1||tipo=='Casa')g.push(['Quarto',base+' Quarto de casal aconchegante, cama com roupa de cama branca, cortinas claras, luz natural suave, decoração minimalista.']);
+   g.push(['Banheiro',base+' Banheiro moderno e limpo, box de vidro, bancada branca, cuba de apoio, revestimento claro.']);
+   g.push([tipo=='Casa'?'Área externa':'Varanda',base+' '+(tipo=='Casa'?'Quintal com área gourmet, churrasqueira, grama bem cuidada e mesa de jantar ao ar livre':'Varanda com vista aberta, piso de porcelanato, guarda-corpo de vidro e plantas')+', luz de fim de tarde.']);
+  }
+ }
+ var e=[['Melhorar luz e cor','Melhore a iluminação e as cores desta foto de imóvel: deixe-a nítida, clara e equilibrada. NÃO altere a estrutura, as paredes, o tamanho dos cômodos, as janelas, a vista nem os acabamentos. Mantenha tudo o que existe, exatamente como está.'],
+ ['Céu azul na fachada','Troque somente o céu desta foto por um céu azul limpo com poucas nuvens. Mantenha o imóvel, a rua e a vegetação exatamente iguais.'],
+ ['Tirar bagunça','Remova desta foto objetos soltos, fios, lixo e bagunça temporária. Mantenha móveis fixos, paredes, piso e janelas exatamente como estão.'],
+ ['Decoração virtual (cômodo vazio)','Decore virtualmente este cômodo vazio com móveis modernos em tons neutros. Mantenha piso, paredes, janelas, portas e o tamanho do ambiente exatamente como estão. Não adicione elementos que mudem a estrutura.'],
+ ['Fim de tarde (hora azul)','Ajuste esta foto externa para o fim de tarde, com céu em tons de azul e laranja e luzes internas acesas. Mantenha o imóvel exatamente igual.']];
+ return {g:g,e:e}}
+function iaDraw(d){
+ var el=$('ck');el.dataset.mode='ia';var P=iaPrompts(d);
+ var li=function(a){return a.map(function(x){return '<div class="pr"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(x[0])+'</b><button type="button" class="btn line sm" data-act="copiar" data-u="'+esc(x[1])+'">Copiar</button></div><textarea readonly rows="5" aria-label="Instrução: '+esc(x[0])+'">'+esc(x[1])+'</textarea></div>'}).join('')};
+ el.innerHTML='<h2 style="font-size:20px;margin-bottom:2px">Fotos com IA (Nano Banana)</h2><p class="note" style="margin:0 0 10px">Instruções prontas para este imóvel ('+esc(d.tipo||'Casa')+(d.bairro?', '+esc(d.bairro):'')+'). O Nano Banana é o gerador e editor de imagens do Gemini.</p>'
+ +'<ol style="margin:0 0 10px;padding-left:20px;font-size:14px"><li>Abra o app ou o site do Gemini, entre na sua conta e comece uma conversa nova.</li><li>Para <b>criar</b> uma imagem, cole a instrução. Para <b>editar uma foto real</b>, anexe a foto primeiro e depois cole a instrução.</li><li>Peça ajustes na mesma conversa (por exemplo: "mais clara", "sem o carro na frente").</li><li>Baixe a versão de que gostou, amplie e confira bordas, sombras e detalhes. Depois envie aqui no painel.</li></ol>'
+ +'<div class="box" style="padding:12px;margin-bottom:10px;border-color:#F59E0B"><b>Cuidados antes de publicar</b><ul style="margin:6px 0 0;padding-left:18px;font-size:14px"><li>Imagem criada do zero <b>não é foto do imóvel</b>. Use só como ilustração e escreva "imagem ilustrativa" na descrição. Nunca como foto principal de um imóvel que existe.</li><li>Ao editar uma foto real, mude só luz, cor e limpeza. Não altere tamanho, estrutura, acabamentos, vista nem o estado de conservação. Decoração virtual deve ser avisada ("decoração virtual").</li><li>A lei de defesa do consumidor proíbe publicidade enganosa: compare com o imóvel real e guarde as fotos originais.</li><li>O Google marca as imagens com uma marca d’água invisível (SynthID). Não tente removê-la.</li><li>Envie só fotos que você tem direito de usar.</li></ul></div>'
+ +'<b>Criar imagens ilustrativas</b>'+li(P.g)+'<div style="height:6px"></div><b>Melhorar uma foto real (anexe a foto antes)</b>'+li(P.e)
+ +'<div class="acts" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn line" data-act="ckx">Fechar</button></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act="iafotos"]');if(!b)return;var d={};new FormData($('frm')).forEach(function(v,k){d[k]=v});iaDraw(d);$('dlg2').showModal()});
 function render(){
  var T=[['painel','Painel',''],['imoveis','Imóveis',S.imoveis.length],['leads','Leads',S.leads.length],['corretores','Corretores',S.corretores.length],['processos','Despachante',S.processos.length],['locacoes','Locações',S.contratos_locacao.length],['manutencao','Manutenção',S.ordens_servico.length],['pessoas','Pessoas',S.pessoas.length],['usuarios','Usuários',S.equipe.length],['perfil','Imobiliária','']];
  $('nav').innerHTML='<div class="brand">'+(S.perfil.fotos&&S.perfil.fotos[0]?'<img src="'+esc(S.perfil.fotos[0].url)+'" alt="">':'<i></i>')+'<span>'+esc(S.perfil.nome||'Minha imobiliária')+'</span></div>'+T.filter(function(t){return canTab(t[0])}).map(function(t){return '<button data-act="tab" data-t="'+t[0]+'"'+(tab==t[0]?' aria-current="page"':'')+'>'+t[1]+'<span class="n">'+t[2]+'</span></button>'}).join('');
- $('nav').innerHTML+='<button data-act="logout" style="margin-top:auto">Sair</button>';$('main').innerHTML=V[tab]();
+ $('nav').innerHTML+='<button data-act="conta" style="margin-top:auto">Minha conta</button><button data-act="logout">Sair</button>';$('main').innerHTML=V[tab]();
 }
 function strip(){
- var E_=cur,h='';if(!E_.photos)return '';
- var single=E_.photos=='one';
- h='<div class="full"><div class="f" style="color:var(--muted);font-size:13px;margin-bottom:6px">'+(single?(E_.foto||'Foto'):'Fotos do imóvel (a primeira é a capa)')+'</div><div class="strip">'+ed.fotos.map(function(f,i){return '<div class="th"><img src="'+esc(f.url)+'" alt="Foto '+(i+1)+'">'+(i==0&&!single?'<span class="capa">Capa</span>':'')+'<div class="tb">'+(i>0&&!single?'<button type="button" data-act="cover" data-i="'+i+'">Capa</button>':'')+'<button type="button" data-act="rmf" data-i="'+i+'">Remover</button></div></div>'}).join('')+'</div>';
- h+=assets?'<label class="btn line sm" style="margin-top:10px;cursor:pointer">'+(single?'Enviar imagem':'Adicionar fotos')+'<input type="file" accept="image/*" '+(single?'':'multiple')+' data-act="upl" hidden></label><span class="note" id="upst"></span>':'<p class="note">O envio de fotos está disponível para quem tem permissão de edição nesta página.</p>';
+ var E_=cur;if(!E_.photos)return '';var single=E_.photos=='one';
+ var h='<div class="full"><div class="f" style="color:var(--muted);font-size:13px;margin-bottom:6px">'+(single?(E_.foto||'Foto'):'Fotos do imóvel (a primeira é a capa)')+'</div>';
+ h+=assets?'<label class="dz" id="dz"><span class="dzi">+</span><b>'+(single?'Arraste a imagem aqui':'Arraste as fotos aqui')+'</b><small>ou clique para escolher no computador ou no celular (JPG, PNG ou WebP)</small><input type="file" accept="image/*" '+(single?'':'multiple')+' data-act="upl" hidden></label><div class="upbar" id="upbar" hidden><i></i></div><span class="note" id="upst"></span>':'<p class="note">O envio de fotos está disponível para quem tem permissão de edição nesta página.</p>';
+ if(E_===E.imoveis)h+='<div style="margin-top:10px"><button type="button" class="btn line sm" data-act="iafotos">Criar ou melhorar fotos com IA (Nano Banana)</button></div>';
+ h+='<div class="pgrid" id="pgrid">'+ed.fotos.map(function(f,i){return '<div class="th" draggable="'+(single?'false':'true')+'" data-i="'+i+'"><img src="'+esc(f.url)+'" alt="Foto '+(i+1)+'" draggable="false">'+(i==0&&!single?'<span class="capa">Capa</span>':'')+'<div class="tb">'+(i>0&&!single?'<button type="button" data-act="cover" data-i="'+i+'">Capa</button>':'')+'<button type="button" data-act="rmf" data-i="'+i+'">Remover</button></div></div>'}).join('')+'</div>';
+ if(!single&&ed.fotos.length>1)h+='<p class="note" style="margin:8px 0 0">Arraste as fotos para mudar a ordem. A primeira é a capa do anúncio.</p>';
  return h+'</div>';
 }
 function openForm(en,id){
@@ -463,11 +530,20 @@ function openForm(en,id){
  $('dlg').showModal();
 }
 function redrawStrip(){var b=$('stripBox');if(b&&cur.photos)b.innerHTML=strip()}
+var dragI=null;
+$('frm').addEventListener('dragstart',function(e){var t=e.target.closest&&e.target.closest('.th');if(!t||cur.photos!='multi')return;dragI=+t.dataset.i;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(dragI))}catch(x){}});
+$('frm').addEventListener('dragover',function(e){var z=e.target.closest&&e.target.closest('#dz');if(z||(e.target.closest&&e.target.closest('.th')&&dragI!=null)){e.preventDefault();if(z)z.classList.add('on')}});
+$('frm').addEventListener('dragleave',function(e){var z=e.target.closest&&e.target.closest('#dz');if(z)z.classList.remove('on')});
+$('frm').addEventListener('drop',async function(e){
+ var z=e.target.closest&&e.target.closest('#dz'),t=e.target.closest&&e.target.closest('.th');
+ if(z){e.preventDefault();z.classList.remove('on');var fl=[].slice.call((e.dataTransfer&&e.dataTransfer.files)||[]).filter(function(f){return /^image\//.test(f.type)});if(fl.length)await upload(cur.photos=='one'?fl.slice(0,1):fl);return}
+ if(t&&dragI!=null&&cur.photos=='multi'){e.preventDefault();var to=+t.dataset.i;if(to!==dragI){var f=ed.fotos.splice(dragI,1)[0];ed.fotos.splice(to,0,f);redrawStrip()}dragI=null}});
+$('frm').addEventListener('dragend',function(){dragI=null});
 function shrink(f){return new Promise(function(res,rej){var i=new Image();i.onload=function(){var r=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*r);c.height=Math.round(i.height*r);c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(function(b){b?res(b):rej()},'image/jpeg',.85)};i.onerror=rej;i.src=URL.createObjectURL(f)})}
 async function upload(files){
  var single=cur.photos=='one',st=$('upst');
  for(var k=0;k<files.length;k++){
-  try{if(st)st.textContent=' Enviando '+(k+1)+' de '+files.length+'…';var b=await shrink(files[k]),r=await assets.upload(b);if(single)ed.fotos=[{id:r.id,url:r.url}];else ed.fotos.push({id:r.id,url:r.url})}
+  try{if(st)st.textContent=' Enviando '+(k+1)+' de '+files.length+'…';var bar=$('upbar');if(bar){bar.hidden=false;bar.firstChild.style.width=Math.round(k/files.length*100)+'%'}var b=await shrink(files[k]),r=await assets.upload(b);if(single)ed.fotos=[{id:r.id,url:r.url}];else ed.fotos.push({id:r.id,url:r.url})}
   catch(e){say('Não foi possível enviar uma das imagens. Tente de novo com um arquivo JPG ou PNG.')}
  }
  redrawStrip();
@@ -482,7 +558,7 @@ $('frm').onsubmit=async function(e){
   else if(ed.id)await db.doc(cur.col+'/'+ed.id).update(o);
   else{o.criado=Date.now();if(cur.col=='imoveis')o.status='ativo';if(cur.col=='leads')o.etapa=o.etapa||'novo';if(cur.col=='processos')o.docs=(CHECK[o.tipo]||[]).map(function(n){return {n:n,ok:false}});await db.collection(cur.col).add(o)}
   $('dlg').close();say('Salvo.');
- }catch(err){say(err&&err.message&&!/row-level|permission|policy/i.test(err.message)?err.message:'Não foi possível salvar. Você precisa ter permissão de edição nesta página.')}
+ }catch(err){var mm=err&&err.message||'';say(/cpf_valido/.test(mm)?'CPF inválido. Confira os 11 números.':/cpf_unico|duplicate key/.test(mm)?'Este CPF já está cadastrado em outro usuário.':mm&&!/row-level|permission|policy/i.test(mm)?mm:'Não foi possível salvar. Você precisa ter permissão de edição nesta página.')}
 };
 document.addEventListener('click',async function(e){
  var b=e.target.closest('[data-act]');if(!b||b.tagName=='SELECT'||b.tagName=='INPUT')return;var a=b.dataset.act;
@@ -513,7 +589,7 @@ document.addEventListener('change',function(e){var t=e.target,a=t.dataset&&t.dat
 function sub(n){db.collection(n).onSnapshot(function(s){S[n]=s.docs.map(function(d){var o=d.data();o.id=d.id;return o});ready[n]=1;render();if($('dlg2').open)drawD2(n)},function(){say('Erro ao carregar '+n+'.')})}
 /* ===== Camada de dados: Supabase ===== */
 var CFGP=window.CFG||{},sb=null,started=false,BUCKET='imoveis-fotos',SUBS={};
-var W={imoveis:['titulo','finalidade','tipo','bairro','valor','quartos','banheiros','vagas','area','descricao','status','corretor'],corretores:['nome','creci','whatsapp','email'],leads:['nome','whatsapp','email','origem','imovel','corretor','etapa','obs'],processos:['cliente','tipo','imovel','etapa','prazo','taxas','obs'],perfil:['nome','creci','telefone','whatsapp','email','endereco','sobre'],equipe:['nome','papel','ativo'],convites:['email','nome','papel'],
+var W={imoveis:['titulo','finalidade','tipo','bairro','valor','quartos','banheiros','vagas','area','descricao','status','corretor'],corretores:['nome','creci','whatsapp','email'],leads:['nome','whatsapp','email','origem','imovel','corretor','etapa','obs'],processos:['cliente','tipo','imovel','etapa','prazo','taxas','obs'],perfil:['nome','creci','telefone','whatsapp','email','endereco','sobre'],equipe:['nome','papel','ativo','cpf'],convites:['email','nome','papel','cpf'],
  pessoas:['nome','documento','email','whatsapp','endereco','pix_chave','banco','agencia','conta'],
  contratos_locacao:['imovel_id','proprietario_id','locatario_id','valor_aluguel','dia_vencimento','inicio','fim','taxa_admin_pct','multa_atraso_pct','juros_mes_pct','indice_reajuste','garantia','valor_garantia','status','observacoes','token_locatario','token_proprietario'],
  cobrancas:['vencimento','valor_aluguel','valor_encargos','desconto','multa_juros','status','pago_em','forma_pagamento','valor_pago'],
@@ -566,9 +642,9 @@ function mkDb(){
    onSnapshot:function(next){SUBS.perfil=[next];refreshPerfil().catch(function(){})}}}};
  assets={upload:async function(blob){var path='fotos/'+crypto.randomUUID()+'.jpg';chk(await sb.storage.from(BUCKET).upload(path,blob,{contentType:'image/jpeg'}));return {id:path,url:sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl}}}}
 /* ===== Login ===== */
-function showAuth(m,blocked){$('auth').hidden=false;$('am').textContent=m||'Entre com seu e-mail e senha.';$('alo').hidden=!blocked}
+function showAuth(m,blocked){$('auth').hidden=false;$('af').hidden=false;$('rf').hidden=true;$('am').textContent=m||'Entre com seu e-mail e senha.';$('alo').hidden=!blocked}
 async function enter(s){
- var r=await sb.from('equipe').select('papel,nome,ativo').eq('user_id',s.user.id).maybeSingle();
+ var r=await sb.from('equipe').select('papel,nome,ativo,cpf,email').eq('user_id',s.user.id).maybeSingle();
  if(r.error||!r.data||!r.data.ativo){showAuth('Sua conta ('+s.user.email+') ainda não foi autorizada. Peça ao administrador para liberar o acesso e entre de novo.',true);return}
  ME=r.data;$('auth').hidden=true;
  if(started)return;started=true;
@@ -579,21 +655,64 @@ async function enter(s){
 function signOut(){sb.auth.signOut().then(function(){location.reload()})}
 $('alo').onclick=signOut;
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="logout"]');if(b)signOut()});
-$('af').onsubmit=async function(e){e.preventDefault();var em=$('ae').value.trim(),pw=$('ap').value;$('am').textContent='Entrando…';
+function soCpf(v){var d=String(v).replace(/\D/g,'');return String(v).indexOf('@')<0&&d.length==11?d:null}
+async function acessoCpf(acao,cpf,senha){try{var r=await fetch(CFGP.url+'/functions/v1/acesso-cpf',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFGP.key},body:JSON.stringify({acao:acao,cpf:cpf,senha:senha,redirectTo:location.origin+location.pathname})});var d=await r.json().catch(function(){return {}});return {ok:r.ok,status:r.status,d:d}}catch(e){return {ok:false,status:0,d:{}}}}
+$('af').onsubmit=async function(e){e.preventDefault();var em=$('ae').value.trim(),pw=$('ap').value,cpf=soCpf(em);$('am').textContent='Entrando…';
+ if(cpf){var x=await acessoCpf('login',cpf,pw);
+  if(x.ok&&x.d.access_token){var s=await sb.auth.setSession({access_token:x.d.access_token,refresh_token:x.d.refresh_token});if(!s.error&&s.data.session){enter(s.data.session);return}}
+  $('am').textContent=x.status==429?(x.d.erro||'Muitas tentativas. Aguarde 15 minutos.'):'CPF ou senha incorretos.';return}
  var r=await sb.auth.signInWithPassword({email:em,password:pw});
  if(r.error)$('am').textContent='E-mail ou senha incorretos, ou e-mail ainda não confirmado.';else enter(r.data.session)};
 $('asg').onclick=async function(){var em=$('ae').value.trim(),pw=$('ap').value;
+ if(em.indexOf('@')<0){$('am').textContent='Para criar a conta, digite o e-mail que recebeu o convite. Depois do primeiro acesso você pode cadastrar o CPF em Minha conta.';return}
  if(!em||pw.length<8){$('am').textContent='Digite o e-mail e uma senha de pelo menos 8 caracteres.';return}
  var r=await sb.auth.signUp({email:em,password:pw});
  if(r.error)$('am').textContent=r.error.message;
  else if(r.data.session)enter(r.data.session);
  else $('am').textContent='Conta criada. Confirme o e-mail que enviamos e depois clique em Entrar. O acesso ao painel é liberado pelo administrador.'};
+$('aes').onclick=async function(e){e.preventDefault();var v=$('ae').value.trim(),cpf=soCpf(v);
+ if(!v){$('am').textContent='Digite seu e-mail ou CPF no campo acima e clique de novo em Esqueci minha senha.';return}
+ $('am').textContent='Enviando…';var ok='Se o cadastro existir, enviamos um e-mail com o link para criar uma nova senha. Confira também a caixa de spam.';
+ if(cpf){var x=await acessoCpf('recuperar',cpf,'');$('am').textContent=x.status==429?(x.d.erro||'Muitos pedidos. Aguarde 15 minutos.'):ok;return}
+ if(v.indexOf('@')<0){$('am').textContent='Digite um e-mail válido ou um CPF com 11 números.';return}
+ var r=await sb.auth.resetPasswordForEmail(v,{redirectTo:location.origin+location.pathname});
+ $('am').textContent=r.error&&r.error.status==429?'Muitos pedidos de e-mail. Aguarde alguns minutos e tente de novo.':ok};
+function showRecovery(){$('auth').hidden=false;$('af').hidden=true;$('rf').hidden=false;$('rm').textContent='Escolha uma nova senha de pelo menos 8 caracteres.'}
+$('rf').onsubmit=async function(e){e.preventDefault();var a=$('r1').value,b=$('r2').value;
+ if(a.length<8){$('rm').textContent='A senha precisa ter pelo menos 8 caracteres.';return}
+ if(a!==b){$('rm').textContent='As duas senhas não são iguais.';return}
+ var r=await sb.auth.updateUser({password:a});
+ if(r.error){$('rm').textContent=r.error.message||'Não foi possível alterar a senha. Peça um novo link.';return}
+ try{history.replaceState(null,'',location.pathname)}catch(x){}
+ $('rf').hidden=true;$('af').hidden=false;var s=(await sb.auth.getSession()).data.session;if(s)enter(s);else showAuth('Senha alterada. Entre com a nova senha.')};
+function contaDraw(){var el=$('ck');el.dataset.mode='conta';var c=ME&&ME.cpf;
+ el.innerHTML='<h2 style="font-size:20px;margin-bottom:2px">Minha conta</h2><p class="note" style="margin:0 0 12px">'+esc(ME.email||'')+' | perfil: '+esc(lbl(PAPEIS,ME.papel))+'</p>'
+ +'<div class="box" style="padding:12px"><b>CPF para entrar</b><p class="note" style="margin:4px 0 8px">Com o CPF cadastrado, você entra digitando o CPF no lugar do e-mail. Atual: '+(c?'•••.•••.•••-'+esc(c.slice(9)):'não cadastrado')+'</p><div class="acts"><input id="mc_cpf" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" style="flex:1;min-width:160px" aria-label="CPF"><button type="button" class="btn sm" data-act="cpfsalvar">Salvar CPF</button>'+(c?'<button type="button" class="btn line sm" data-act="cpfremover">Remover</button>':'')+'</div></div>'
+ +'<div class="box" style="padding:12px;margin-top:10px"><b>Alterar senha</b><div class="acts" style="margin-top:6px"><input id="mc_s1" type="password" placeholder="Nova senha (mínimo 8)" autocomplete="new-password" style="flex:1;min-width:150px" aria-label="Nova senha"><input id="mc_s2" type="password" placeholder="Repita a nova senha" autocomplete="new-password" style="flex:1;min-width:150px" aria-label="Repita a nova senha"><button type="button" class="btn sm" data-act="senhasalvar">Alterar</button></div></div>'
+ +'<div class="acts" style="margin-top:14px;justify-content:flex-end"><button type="button" class="btn line" data-act="ckx">Fechar</button></div>'}
+document.addEventListener('click',async function(e){
+ var b=e.target.closest('[data-act]');if(!b||/INPUT|SELECT|TEXTAREA/.test(b.tagName))return;var a=b.dataset.act;
+ if(a=='conta'){contaDraw();$('dlg2').showModal()}
+ else if(a=='cpfsalvar'||a=='cpfremover'){var v=a=='cpfremover'?null:$('mc_cpf').value;
+  var r=await sb.rpc('definir_meu_cpf',{p_cpf:v});if(r.error){say(r.error.message);return}
+  var uid=(await sb.auth.getSession()).data.session.user.id,q=await sb.from('equipe').select('papel,nome,ativo,cpf,email').eq('user_id',uid).maybeSingle();if(q.data)ME=q.data;
+  contaDraw();say(a=='cpfremover'?'CPF removido.':'CPF salvo. Agora você pode entrar com ele.')}
+ else if(a=='senhasalvar'){var s1=$('mc_s1').value,s2=$('mc_s2').value;
+  if(s1.length<8){say('A senha precisa ter pelo menos 8 caracteres.');return}
+  if(s1!==s2){say('As duas senhas não são iguais.');return}
+  var r2=await sb.auth.updateUser({password:s1});if(r2.error){say(r2.error.message);return}
+  $('mc_s1').value='';$('mc_s2').value='';say('Senha alterada.')}
+});
 (async function(){
  render();
  if(!CFGP.url){$('main').innerHTML='<div class="empty">O arquivo config.js não foi encontrado ou está sem a URL e a chave do Supabase. Abra o painel por um servidor (http://localhost:8000/painel/).</div>';return}
  if(typeof supabase==='undefined'){$('main').innerHTML='<div class="empty">Não foi possível carregar a biblioteca do Supabase. Verifique a internet e abra o painel por um servidor (http://localhost:8000/painel/), e não clicando duas vezes no arquivo.</div>';return}
+ var recup=/type=recovery/.test(location.hash);
  sb=window.supabase.createClient(CFGP.url,CFGP.key);mkDb();
+ sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY')showRecovery()});
  var s=(await sb.auth.getSession()).data.session;
+ if(recup&&s){showRecovery();return}
+ if(recup&&!s){showAuth('O link de recuperação expirou ou já foi usado. Peça um novo em Esqueci minha senha.');return}
  if(s)enter(s);else showAuth();
 })();
 </script>
