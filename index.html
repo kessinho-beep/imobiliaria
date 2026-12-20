@@ -98,6 +98,7 @@ nav button[aria-current="page"]{background:linear-gradient(135deg,#2DD4BF,#38BDF
 .pgrid .th button{flex:1;min-height:30px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font-size:12px;cursor:pointer}
 .pgrid .capa{left:8px;top:8px;padding:2px 10px;border-radius:99px;font-size:11px;background:linear-gradient(135deg,#FCD34D,#F59E0B)}
 .upbar{height:6px;border-radius:6px;background:var(--line);margin-top:10px;overflow:hidden}.upbar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.pr{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.pr textarea{min-height:112px;margin-top:6px;font-size:14px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -466,6 +467,39 @@ document.addEventListener('click',async function(e){
 });
 document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.act=='osfiltro'){OSF=t.value;render()}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act=new][data-e=os]');if(b&&OSF!='abertas'){OSF='abertas';render()}});
+
+/* ===== Assistente de fotos com IA (Nano Banana, do Gemini) ===== */
+function iaPrompts(d){
+ var tipo=d.tipo||'Casa',b=d.bairro?' no bairro '+d.bairro:'',q=+d.quartos||0,ar=+d.area||0,
+ art={Casa:'uma casa',Apartamento:'um apartamento',Terreno:'um terreno',Comercial:'uma sala comercial'}[tipo]||'um imóvel',
+ base='Fotografia profissional de imóvel, estilo revista de decoração, alta resolução, luz natural, lente grande angular, sem pessoas, sem texto, sem logotipos e sem marca d’água.',g=[];
+ if(tipo=='Terreno')g.push(['Vista do terreno','Foto aérea de drone de um terreno plano e murado de '+(ar||360)+' m²'+b+', Brasil, com grama, rua de acesso e vizinhança residencial ao fundo, céu azul. '+base]);
+ else{
+  g.push(['Fachada',base+' Fachada frontal de '+art+' moderno'+b+', Brasil'+(tipo=='Casa'&&q?', com '+q+' quartos':'')+', jardim bem cuidado, céu azul com poucas nuvens, luz de fim de tarde.']);
+  if(tipo=='Comercial')g.push(['Interior da sala',base+' Interior de uma sala comercial de '+(ar||45)+' m², piso claro, paredes brancas, iluminação branca uniforme, janelas amplas, ambiente limpo e vazio.']);
+  else{
+   g.push(['Sala de estar',base+' Sala de estar e jantar integradas de '+art+(ar?' de '+ar+' m²':'')+', decoração contemporânea neutra, piso claro, sofá cinza, plantas, luz natural entrando pelas janelas.']);
+   g.push(['Cozinha',base+' Cozinha moderna e clara, bancada de quartzo branco, armários planejados cinza claro, eletrodomésticos de inox, bem organizada.']);
+   if(q!==1||tipo=='Casa')g.push(['Quarto',base+' Quarto de casal aconchegante, cama com roupa de cama branca, cortinas claras, luz natural suave, decoração minimalista.']);
+   g.push(['Banheiro',base+' Banheiro moderno e limpo, box de vidro, bancada branca, cuba de apoio, revestimento claro.']);
+   g.push([tipo=='Casa'?'Área externa':'Varanda',base+' '+(tipo=='Casa'?'Quintal com área gourmet, churrasqueira, grama bem cuidada e mesa de jantar ao ar livre':'Varanda com vista aberta, piso de porcelanato, guarda-corpo de vidro e plantas')+', luz de fim de tarde.']);
+  }
+ }
+ var e=[['Melhorar luz e cor','Melhore a iluminação e as cores desta foto de imóvel: deixe-a nítida, clara e equilibrada. NÃO altere a estrutura, as paredes, o tamanho dos cômodos, as janelas, a vista nem os acabamentos. Mantenha tudo o que existe, exatamente como está.'],
+ ['Céu azul na fachada','Troque somente o céu desta foto por um céu azul limpo com poucas nuvens. Mantenha o imóvel, a rua e a vegetação exatamente iguais.'],
+ ['Tirar bagunça','Remova desta foto objetos soltos, fios, lixo e bagunça temporária. Mantenha móveis fixos, paredes, piso e janelas exatamente como estão.'],
+ ['Decoração virtual (cômodo vazio)','Decore virtualmente este cômodo vazio com móveis modernos em tons neutros. Mantenha piso, paredes, janelas, portas e o tamanho do ambiente exatamente como estão. Não adicione elementos que mudem a estrutura.'],
+ ['Fim de tarde (hora azul)','Ajuste esta foto externa para o fim de tarde, com céu em tons de azul e laranja e luzes internas acesas. Mantenha o imóvel exatamente igual.']];
+ return {g:g,e:e}}
+function iaDraw(d){
+ var el=$('ck');el.dataset.mode='ia';var P=iaPrompts(d);
+ var li=function(a){return a.map(function(x){return '<div class="pr"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(x[0])+'</b><button type="button" class="btn line sm" data-act="copiar" data-u="'+esc(x[1])+'">Copiar</button></div><textarea readonly rows="5" aria-label="Instrução: '+esc(x[0])+'">'+esc(x[1])+'</textarea></div>'}).join('')};
+ el.innerHTML='<h2 style="font-size:20px;margin-bottom:2px">Fotos com IA (Nano Banana)</h2><p class="note" style="margin:0 0 10px">Instruções prontas para este imóvel ('+esc(d.tipo||'Casa')+(d.bairro?', '+esc(d.bairro):'')+'). O Nano Banana é o gerador e editor de imagens do Gemini.</p>'
+ +'<ol style="margin:0 0 10px;padding-left:20px;font-size:14px"><li>Abra o app ou o site do Gemini, entre na sua conta e comece uma conversa nova.</li><li>Para <b>criar</b> uma imagem, cole a instrução. Para <b>editar uma foto real</b>, anexe a foto primeiro e depois cole a instrução.</li><li>Peça ajustes na mesma conversa (por exemplo: "mais clara", "sem o carro na frente").</li><li>Baixe a versão de que gostou, amplie e confira bordas, sombras e detalhes. Depois envie aqui no painel.</li></ol>'
+ +'<div class="box" style="padding:12px;margin-bottom:10px;border-color:#F59E0B"><b>Cuidados antes de publicar</b><ul style="margin:6px 0 0;padding-left:18px;font-size:14px"><li>Imagem criada do zero <b>não é foto do imóvel</b>. Use só como ilustração e escreva "imagem ilustrativa" na descrição. Nunca como foto principal de um imóvel que existe.</li><li>Ao editar uma foto real, mude só luz, cor e limpeza. Não altere tamanho, estrutura, acabamentos, vista nem o estado de conservação. Decoração virtual deve ser avisada ("decoração virtual").</li><li>A lei de defesa do consumidor proíbe publicidade enganosa: compare com o imóvel real e guarde as fotos originais.</li><li>O Google marca as imagens com uma marca d’água invisível (SynthID). Não tente removê-la.</li><li>Envie só fotos que você tem direito de usar.</li></ul></div>'
+ +'<b>Criar imagens ilustrativas</b>'+li(P.g)+'<div style="height:6px"></div><b>Melhorar uma foto real (anexe a foto antes)</b>'+li(P.e)
+ +'<div class="acts" style="margin-top:12px;justify-content:flex-end"><button type="button" class="btn line" data-act="ckx">Fechar</button></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act="iafotos"]');if(!b)return;var d={};new FormData($('frm')).forEach(function(v,k){d[k]=v});iaDraw(d);$('dlg2').showModal()});
 function render(){
  var T=[['painel','Painel',''],['imoveis','Imóveis',S.imoveis.length],['leads','Leads',S.leads.length],['corretores','Corretores',S.corretores.length],['processos','Despachante',S.processos.length],['locacoes','Locações',S.contratos_locacao.length],['manutencao','Manutenção',S.ordens_servico.length],['pessoas','Pessoas',S.pessoas.length],['usuarios','Usuários',S.equipe.length],['perfil','Imobiliária','']];
  $('nav').innerHTML='<div class="brand">'+(S.perfil.fotos&&S.perfil.fotos[0]?'<img src="'+esc(S.perfil.fotos[0].url)+'" alt="">':'<i></i>')+'<span>'+esc(S.perfil.nome||'Minha imobiliária')+'</span></div>'+T.filter(function(t){return canTab(t[0])}).map(function(t){return '<button data-act="tab" data-t="'+t[0]+'"'+(tab==t[0]?' aria-current="page"':'')+'>'+t[1]+'<span class="n">'+t[2]+'</span></button>'}).join('');
@@ -475,6 +509,7 @@ function strip(){
  var E_=cur;if(!E_.photos)return '';var single=E_.photos=='one';
  var h='<div class="full"><div class="f" style="color:var(--muted);font-size:13px;margin-bottom:6px">'+(single?(E_.foto||'Foto'):'Fotos do imóvel (a primeira é a capa)')+'</div>';
  h+=assets?'<label class="dz" id="dz"><span class="dzi">+</span><b>'+(single?'Arraste a imagem aqui':'Arraste as fotos aqui')+'</b><small>ou clique para escolher no computador ou no celular (JPG, PNG ou WebP)</small><input type="file" accept="image/*" '+(single?'':'multiple')+' data-act="upl" hidden></label><div class="upbar" id="upbar" hidden><i></i></div><span class="note" id="upst"></span>':'<p class="note">O envio de fotos está disponível para quem tem permissão de edição nesta página.</p>';
+ if(E_===E.imoveis)h+='<div style="margin-top:10px"><button type="button" class="btn line sm" data-act="iafotos">Criar ou melhorar fotos com IA (Nano Banana)</button></div>';
  h+='<div class="pgrid" id="pgrid">'+ed.fotos.map(function(f,i){return '<div class="th" draggable="'+(single?'false':'true')+'" data-i="'+i+'"><img src="'+esc(f.url)+'" alt="Foto '+(i+1)+'" draggable="false">'+(i==0&&!single?'<span class="capa">Capa</span>':'')+'<div class="tb">'+(i>0&&!single?'<button type="button" data-act="cover" data-i="'+i+'">Capa</button>':'')+'<button type="button" data-act="rmf" data-i="'+i+'">Remover</button></div></div>'}).join('')+'</div>';
  if(!single&&ed.fotos.length>1)h+='<p class="note" style="margin:8px 0 0">Arraste as fotos para mudar a ordem. A primeira é a capa do anúncio.</p>';
  return h+'</div>';
