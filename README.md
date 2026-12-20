@@ -33,6 +33,12 @@ Configuração obrigatória no Supabase (Authentication > URL Configuration): co
 
 Atenção ao envio de e-mails: o Supabase gratuito tem um serviço de e-mail com limite bem baixo por hora e pode mandar para a caixa de spam. Para uso real, configure um serviço próprio em Authentication > SMTP Settings (Resend, SendGrid, Amazon SES ou similar).
 
+## Fotos com IA (Nano Banana)
+
+No cadastro do imóvel, o botão **Criar ou melhorar fotos com IA (Nano Banana)** abre instruções prontas, montadas com os dados do imóvel (tipo, bairro, quartos, área): fachada, sala, cozinha, quarto, banheiro e área externa para criar imagens ilustrativas, e cinco instruções para melhorar uma foto real (luz e cor, céu azul, tirar bagunça, decoração virtual e fim de tarde). Cada uma tem o botão Copiar. O Nano Banana é o gerador e editor de imagens do Gemini: abra o Gemini, comece uma conversa nova, anexe a foto (se for editar) e cole a instrução.
+
+Cuidados: imagem criada por IA não é foto do imóvel e deve ser identificada como ilustrativa; ao editar foto real, não altere estrutura, tamanho, acabamentos nem vista; decoração virtual deve ser avisada; guarde as fotos originais.
+
 ## Usuários e perfis de acesso
 
 | Perfil | Acesso |
