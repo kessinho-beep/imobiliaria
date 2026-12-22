@@ -1,0 +1,20 @@
+# Faz uma consulta simples ao banco a cada 2 dias, para o Supabase gratuito não pausar por inatividade.
+# Nao substitui o plano pago: se o GitHub ficar sem atividade por muito tempo, ele desliga rotinas agendadas.
+name: Manter banco ativo
+on:
+  schedule:
+    - cron: '17 9 */2 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta ao Supabase
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://cbdeathycrssjhowkkhi.supabase.co/rest/v1/imoveis?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+          echo "Resposta do banco: HTTP $code"
+          test "$code" = "200"
+        env:
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
