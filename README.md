@@ -33,6 +33,10 @@ Configuração obrigatória no Supabase (Authentication > URL Configuration): co
 
 Atenção ao envio de e-mails: o Supabase gratuito tem um serviço de e-mail com limite bem baixo por hora e pode mandar para a caixa de spam. Para uso real, configure um serviço próprio em Authentication > SMTP Settings (Resend, SendGrid, Amazon SES ou similar).
 
+## Carrossel de imóveis em destaque
+
+No topo do site, as fotos dos imóveis marcados como **Destaque** passam em carrossel (até 6), com setas, pontos, troca automática a cada 5 segundos, botão de pausar e deslizar com o dedo no celular. Clicar numa foto abre o imóvel. Para escolher quais aparecem, edite o imóvel no painel e use **Destaque no carrossel do site = Sim**. Se nenhum estiver marcado, o site mostra os 5 mais recentes. Quem usa "reduzir movimento" no sistema não recebe a troca automática.
+
 ## Fotos com IA (Nano Banana)
 
 No cadastro do imóvel, o botão **Criar ou melhorar fotos com IA (Nano Banana)** abre instruções prontas, montadas com os dados do imóvel (tipo, bairro, quartos, área): fachada, sala, cozinha, quarto, banheiro e área externa para criar imagens ilustrativas, e cinco instruções para melhorar uma foto real (luz e cor, céu azul, tirar bagunça, decoração virtual e fim de tarde). Cada uma tem o botão Copiar. O Nano Banana é o gerador e editor de imagens do Gemini: abra o Gemini, comece uma conversa nova, anexe a foto (se for editar) e cole a instrução.
@@ -129,3 +133,66 @@ Para apagar tudo antes de usar de verdade, cole o arquivo `limpar-dados-exemplo.
 2. Vercel: Add New > Project > importe o repositório. Framework: Other. Sem build.
 3. No Supabase: Authentication > URL Configuration, coloque a URL da Vercel em "Site URL" e em "Redirect URLs" (para o link de confirmação de e-mail funcionar).
 4. Domínio próprio: Vercel > Settings > Domains.
+
+---
+
+## Novidades desta versão
+
+### Logomarca
+A logo cadastrada em **Minha imobiliária** aparece no topo do site, no ícone da aba do navegador e no cabeçalho de contratos, recibos, repasses e orçamentos impressos. No site, a logo ganha automaticamente um fundo claro ou escuro conforme a cor dela, para nunca sumir.
+
+### Notícias do mercado imobiliário
+A seção "Notícias do mercado imobiliário" do site mostra manchetes recentes (título, fonte, data e link para a matéria na fonte). Elas vêm da Edge Function `noticias`, que se atualiza sozinha a cada 30 minutos. Se a busca falhar, a seção simplesmente não aparece.
+
+### Fluxo de autorização com comprovação
+Todo pedido ou reclamação (do locatário pelo portal, ou aberto pela equipe) recebe um **protocolo** (ex.: `OS2026-00007`).
+
+1. **Aberta** (Solicitada): o locatário recebe o protocolo na hora.
+2. **Análise do administrador**: botões **Aceitar** ou **Negar**. Negar exige motivo (mínimo de 10 caracteres), que aparece para o solicitante. Negada é situação final: o cliente abre um novo registro se quiser.
+3. **Orçamento** enviado ao proprietário.
+4. **Decisão do proprietário** pelo link dele: autoriza ou recusa, marcando a confirmação de que leu o orçamento. Se a administração anotar a decisão em nome dele (telefone/WhatsApp), é obrigatório descrever como ele informou, e o comprovante deixa isso explícito.
+5. **Execução e conclusão**.
+
+Cada passo vai para o **registro de comprovação** (tabela `os_auditoria`): data e hora, quem fez, origem (portal/painel), IP, aparelho, valores, cópia dos itens do orçamento no momento da decisão e o termo de aceite. Esse registro **não pode ser editado nem apagado** pelo sistema, e cada linha carrega a assinatura (SHA-256) da anterior. Na tela de detalhes da ordem:
+- **Verificar integridade** confere a cadeia e avisa se algo foi alterado;
+- **Comprovante** imprime (ou salva em PDF) o documento completo com a trilha.
+
+Observação honesta: o registro é à prova de adulteração pelo aplicativo e detecta alterações feitas direto no banco, mas quem tem acesso de dono ao banco de dados (você, como titular do Supabase) tecnicamente consegue alterar dados. Guarde o "assinatura final" impresso no comprovante quando precisar de prova externa.
+
+Solicitações não podem mais ser apagadas: use **Negar** ou **Cancelar**.
+
+### Assistente virtual (somente logado)
+Dentro do **portal do cliente** (depois de entrar com o link), aparece o botão **Assistente virtual**. Ele tira dúvidas sobre contrato, cobranças (2ª via), repasses (proprietário) e pedidos de manutenção. Só **consulta** (não autoriza, não abre pedido, não altera nada) e só enxerga os dados do contrato de quem está logado.
+
+Para ativar:
+1. No Supabase: **Edge Functions > Secrets**, crie `ANTHROPIC_API_KEY` com a sua chave da API da Anthropic (console.anthropic.com). Nunca coloque a chave no site nem no GitHub.
+2. Opcional: `ASSISTENTE_MODELO` para trocar o modelo (padrão `claude-haiku-5-5`).
+3. Enquanto a chave não existir, o botão não aparece para os clientes.
+
+Custos e limites: o uso da API é cobrado por mensagem; há limite de 30 mensagens por hora e 120 por dia por contrato (tabela `assistente_uso`). O texto da conversa não é guardado no seu banco (só a contagem de uso); ele é enviado ao provedor de IA para gerar a resposta.
+
+**Boleto**: o sistema ainda não emite boleto. Hoje a 2ª via mostra valor, vencimento, situação, recibo e a chave Pix (se houver uma integração ativa cadastrada). As colunas `boleto_url` e `linha_digitavel` já existem em `cobrancas`: quando a integração bancária (Asaas) passar a preenchê-las, o assistente entrega o boleto automaticamente.
+
+---
+
+## Anúncio pelo proprietário (com termos e LGPD)
+
+No site, o botão **Anunciar meu imóvel** abre um formulário em que o proprietário informa os dados, envia de 1 a 8 fotos e **só consegue enviar marcando duas confirmações**: os termos comerciais e o aviso de privacidade (LGPD). Não há conta nem senha: o proprietário recebe um **protocolo** (ex.: `ANU2026-00007`) e a equipe chama no WhatsApp.
+
+**O que o sistema guarda como prova do aceite:** versão dos termos, data e hora, IP e aparelho. Isso não pode ser alterado depois. Na tela **Anúncios** do painel, o botão **Comprovante do aceite** imprime tudo, com o texto integral que a pessoa aceitou.
+
+**Fluxo da equipe (painel > Anúncios, para administrador e corretor):**
+1. **Analisar** mostra dados, fotos e a prova do aceite.
+2. **Aprovar e criar imóvel**: o imóvel nasce **pausado**, com as fotos já tratadas, para você revisar e ativar em Imóveis. As fotos temporárias são apagadas.
+3. **Recusar** exige motivo e apaga as fotos na hora. Os dados cadastrais devem ser excluídos em até 90 dias: o painel avisa e há o botão **Apagar agora** (só administrador).
+4. O administrador também pode **apagar o registro** a pedido do titular (direito de exclusão).
+
+**Valores combinados nos termos (versão 2026-12):** na locação, o primeiro aluguel é honorário e, nos demais meses, 10% de administração; na venda, 5% sobre o valor vendido. Para mudar percentuais ou textos: painel > Anúncios > **Termos do anúncio** (só administrador) publica uma **nova versão**. Os textos de uma versão nunca mudam, e cada anúncio fica ligado à versão que foi aceita. **Revise os textos com um advogado antes de divulgar**: os itens 4 a 7 dos termos e o aviso de privacidade são um modelo.
+
+**Contratos de locação:** o campo **Primeiro aluguel como honorário** (ligado por padrão nos contratos novos) faz o repasse do primeiro mês ficar inteiro com a imobiliária; os meses seguintes usam a taxa do contrato. Contratos que já existiam ficam como estavam.
+
+**Proteções contra abuso:** limite de 5 envios por hora por endereço, no máximo 300 anúncios em análise, campo-isca contra robôs, fotos só aceitas para o próprio anúncio nos 30 minutos seguintes ao envio, tamanho e tipo de arquivo limitados e fotos privadas até a aprovação. Não é uma barreira contra spam organizado: o que a equipe não aprova não vai ao ar.
+
+## Migrações (banco de dados)
+
+A pasta `supabase/migrations` guarda, em ordem, todos os comandos que montam o banco. Para criar o sistema de um cliente novo, aplique os arquivos em ordem de nome em um projeto Supabase vazio (SQL Editor ou `supabase db push`). Eles foram testados recriando o banco do zero.
